@@ -29,6 +29,7 @@ export async function GET() {
     
     return NextResponse.json(eventTypes);
   } catch (error) {
+    console.error('API Error (GET /api/event-types):', error);
     return NextResponse.json({ error: 'Failed to fetch event types' }, { status: 500 });
   }
 }
@@ -57,6 +58,7 @@ export async function POST(req: Request) {
     
     return NextResponse.json(eventType);
   } catch (error) {
+    console.error('API Error (POST /api/event-types):', error);
     return NextResponse.json({ error: 'Failed to create event type' }, { status: 500 });
   }
 }

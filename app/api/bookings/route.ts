@@ -20,9 +20,9 @@ export async function GET() {
         date: 'asc'
       }
     });
-
     return NextResponse.json(bookings);
   } catch (error) {
+    console.error('API Error (GET /api/bookings):', error);
     return NextResponse.json({ error: 'Failed to fetch bookings' }, { status: 500 });
   }
 }
@@ -53,9 +53,9 @@ export async function POST(req: Request) {
         eventType: true
       }
     });
-
     return NextResponse.json(booking);
   } catch (error) {
+    console.error('API Error (POST /api/bookings):', error);
     return NextResponse.json({ error: 'Failed to create booking' }, { status: 500 });
   }
 }

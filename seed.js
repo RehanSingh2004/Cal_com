@@ -3,7 +3,15 @@ const { PrismaClient } = require('@prisma/client');
 const { PrismaPg } = require('@prisma/adapter-pg');
 const { Pool } = require('pg');
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+if (!process.env.DATABASE_URL) {
+  console.error('❌ Error: DATABASE_URL is not set in .env');
+  process.exit(1);
+}
+
+const pool = new Pool({ 
+  connectionString: process.env.DATABASE_URL,
+  ssl: { rejectUnauthorized: false } // Common requirement for Neon/Heroku
+});
 const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
 
