@@ -1,0 +1,132 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  email     String   @unique
+  name      String?
+  timezone  String   @default("UTC")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  eventTypes     EventType[]
+  availability   AvailabilitySchedule[]
+  bookings       Booking[]
+
+  @@map("users")
+}
+
+model EventType {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  duration    Int      // in minutes
+  slug        String   @unique
+  isHidden    Boolean  @default(false)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scheduleId  String?
+  schedule    AvailabilitySchedule? @relation(fields: [scheduleId], references: [id])
+
+  bookings    Booking[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("event_types")
+}
+
+model AvailabilitySchedule {
+  id          String   @id @default(cuid())
+  name        String
+  isDefault   Boolean  @default(false)
+  timezone    String
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  eventTypes  EventType[]
+  days        DayAvailability[]
+  dateOverrides DateOverride[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("availability_schedules")
+}
+
+model DayAvailability {
+  id        String   @id @default(cuid())
+  day       String   // Monday, Tuesday, etc.
+  enabled   Boolean  @default(true)
+  scheduleId String
+  schedule  AvailabilitySchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+
+  slots     TimeSlot[]
+
+  @@map("day_availabilities")
+}
+
+model TimeSlot {
+  id        String   @id @default(cuid())
+  start     String   // HH:MM format
+  end       String   // HH:MM format
+  dayId     String
+  day       DayAvailability @relation(fields: [dayId], references: [id], onDelete: Cascade)
+
+  @@map("time_slots")
+}
+
+model DateOverride {
+  id          String   @id @default(cuid())
+  date        String   // YYYY-MM-DD
+  unavailable Boolean  @default(false)
+  scheduleId  String
+  schedule    AvailabilitySchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+
+  slots       OverrideTimeSlot[]
+
+  @@map("date_overrides")
+}
+
+model OverrideTimeSlot {
+  id        String   @id @default(cuid())
+  start     String
+  end       String
+  overrideId String
+  override  DateOverride @relation(fields: [overrideId], references: [id], onDelete: Cascade)
+
+  @@map("override_time_slots")
+}
+
+model Booking {
+  id          String   @id @default(cuid())
+  eventTypeId String
+  eventType   EventType @relation(fields: [eventTypeId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  bookerName  String
+  bookerEmail String
+  date        String   // YYYY-MM-DD
+  time        String   // HH:MM
+  status      String   @default("UPCOMING") // UPCOMING, PAST, CANCELLED, RESCHEDULED
+  notes       String?
+
+  rescheduledToId   String?
+  rescheduledFromId String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("bookings")
+}

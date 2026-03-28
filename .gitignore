@@ -1,5 +1,16 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
+# environment variables (NEVER commit these - contain DB credentials)
+.env
+.env.*
+prisma/.env
+
+# temp/log files
+*.txt
+seed_log*.txt
+push_log*.txt
+build_output*.txt
+
 # dependencies
 /node_modules
 /.pnp
