@@ -6,9 +6,8 @@ A full-stack scheduling and booking web application inspired by [Cal.com](https:
 
 ## 🚀 Live Demo
 
-- **Frontend (Deployed):** `https://your-app.vercel.app`
-- **Backend API:** `https://your-api.render.com`
-- **GitHub Repository:** `https://github.com/your-username/cal-clone`
+- **Frontend (Deployed):** https://calcom-khaki-eight.vercel.app/event-types
+- **GitHub Repository:** https://github.com/RehanSingh2004/Cal_com
 
 > Replace the above URLs with your actual deployed links before submission.
 
